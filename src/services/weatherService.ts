@@ -14,7 +14,7 @@ export class ApiError extends Error {
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
-    const errorText = await response.text().catch(() => 'Unknown error');
+    const errorText = await response.text().catch(() => 'Failed to parse server response');
     throw new ApiError(response.status, errorText || `HTTP error ${response.status}`);
   }
   return response.json();

@@ -11,8 +11,9 @@ export const SearchBar = ({ onSearch, onSetDefault, currentCity }: SearchBarProp
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (city.trim()) {
-      onSearch(city.trim());
+    const trimmedCity = city.trim();
+    if (trimmedCity && trimmedCity.length >= 2) {
+      onSearch(trimmedCity);
     }
   };
 

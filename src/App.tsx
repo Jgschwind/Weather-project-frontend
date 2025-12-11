@@ -4,6 +4,7 @@ import { CurrentWeather } from './components/CurrentWeather';
 import { Forecast } from './components/Forecast';
 import { LoadingSpinner } from './components/LoadingSpinner';
 import { ErrorMessage } from './components/ErrorMessage';
+import { Toast } from './components/Toast';
 import { weatherService, ApiError } from './services/weatherService';
 import type { WeatherData, ForecastData } from './types/weather';
 
@@ -14,6 +15,7 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [currentCity, setCurrentCity] = useState<string>('');
   const [defaultCity, setDefaultCity] = useState<string>('');
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   const loadWeatherData = useCallback(async (city: string) => {
     try {
@@ -72,18 +74,26 @@ function App() {
     try {
       await weatherService.setDefaultCity(city);
       setDefaultCity(city);
-      alert(`${city} has been set as your default city!`);
+      setToast({ message: `${city} has been set as your default city!`, type: 'success' });
     } catch (err) {
       if (err instanceof ApiError) {
-        alert(`Failed to set default city: ${err.message}`);
+        setToast({ message: `Failed to set default city: ${err.message}`, type: 'error' });
       } else {
-        alert('Failed to set default city. Please try again.');
+        setToast({ message: 'Failed to set default city. Please try again.', type: 'error' });
       }
     }
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
+      
       <div className="container mx-auto px-4 py-8 max-w-7xl">
         <header className="text-center mb-8">
           <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-2">
